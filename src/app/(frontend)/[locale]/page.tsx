@@ -1,3 +1,4 @@
+import { MissionPartnerBadge, MissionPartnerSection } from '@/components/MissionPartner'
 import { StyledText } from '@/components/StyledText'
 import { fetchGlobal, validateLocale } from '@/lib'
 import { Metadata } from 'next'
@@ -22,12 +23,13 @@ export async function generateMetadata({
 
 export default async function HomePage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params
-  const page = await loadPage(locale)
+  const validLocale = validateLocale(locale)
+  const [page, site] = await Promise.all([loadPage(locale), fetchGlobal('global', validLocale)])
 
   return (
     <main>
       {/* Hero Section */}
-      <section className="relative flex h-[calc(100vh-80px)] min-h-125 items-center justify-center text-center text-white">
+      <section className="relative flex h-[calc(100vh-80px)] min-h-125 items-center justify-center pb-32 text-center text-white md:pb-0">
         <div className="absolute inset-0">
           {page.hero.backgroundImage instanceof Object && (
             <img
@@ -51,6 +53,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             {page.hero.buttonText}
           </Link>
         </div>
+        <MissionPartnerBadge locale={validLocale} />
       </section>
 
       {/* Intro Section Part 1 */}
@@ -86,6 +89,9 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           <StyledText data={page.intro.part2} />
         </div>
       </section>
+
+      {/* Mission Partner Section */}
+      <MissionPartnerSection locale={validLocale} navigation={site.navigation} />
 
       {/* Meet With Us Section */}
       <section className="bg-white my-12 sm:my-16 md:my-20">
